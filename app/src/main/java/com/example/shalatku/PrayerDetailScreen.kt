@@ -10,6 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+fun getPrayerByName(uiState: SalatKuUiState, name: String): Prayer? =
+    uiState.prayers.find { it.name == name }
+
 @Composable
 fun PrayerDetailScreen(
     prayer: Prayer?,
