@@ -12,7 +12,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,8 +30,12 @@ fun HomeScreen(
     prayers: List<Prayer>,
     selectedDay: Int,
     onSelectDay: (Int) -> Unit,
-    prayerTimes: PrayerTimesUiState,
-    onRefreshPrayerTimes: () -> Unit,
+    isLoading: Boolean,
+    errorMessage: String?,
+    reminder: String?,
+    onLoad: () -> Unit,
+    onLoadWithError: () -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -46,7 +52,22 @@ fun HomeScreen(
             }
         }
         item {
-            PrayerTimesSection(state = prayerTimes, onRefresh = onRefreshPrayerTimes)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (isLoading) {
+                    CircularProgressIndicator()
+                }
+                errorMessage?.let { msg ->
+                    Text("Error: $msg", color = MaterialTheme.colorScheme.error)
+                }
+                reminder?.let { r ->
+                    Text(r, style = MaterialTheme.typography.bodySmall)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onLoad) { Text("Load") }
+                    Button(onClick = onLoadWithError) { Text("Load (fail)") }
+                    Button(onClick = onCancel) { Text("Cancel") }
+                }
+            }
         }
         items(prayers, key = { it.name }) { prayer ->
             PrayerCard(prayer)
