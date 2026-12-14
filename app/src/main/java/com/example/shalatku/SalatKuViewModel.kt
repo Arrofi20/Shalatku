@@ -15,9 +15,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.time.LocalDate
+import com.example.shalatku.data.SalatKuSettingsRepository
 
 class SalatKuViewModel(
     private val dao: PrayerLogDao,
+    private val settingsRepository: SalatKuSettingsRepository,
     private val repository: PrayerRepository = PrayerRepository()
 ) : ViewModel() {
 
@@ -29,6 +31,11 @@ class SalatKuViewModel(
     private val today: String get() = LocalDate.now().toString()
 
     init {
+        viewModelScope.launch {
+            settingsRepository.roundSize.collect { size ->
+                _uiState.update { it.copy(roundSize = size) }
+            }
+        }
         viewModelScope.launch {
             dao.observeByDate(today).collect { entries ->
                 val done = entries.filter { it.isDone }.map { it.prayerName }
@@ -112,6 +119,7 @@ class SalatKuViewModel(
 
     private fun setRoundSize(size: Int) {
         // HW12 rule: a new target resets the current count but keeps the completed rounds.
-        _uiState.update { it.copy(roundSize = size, tasbihCount = 0) }
+        _uiState.update { it.copy(roundSize = size, tasbihCount = 0) } // instant UI feedback
+        viewModelScope.launch { settingsRepository.setRoundSize(size) } // write-through, persists it
     }
 }

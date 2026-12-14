@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.shalatku.data.DatabaseProvider
+import com.example.shalatku.data.SalatKuSettingsRepository
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,7 +52,10 @@ fun ShalatkuApp() {
     val viewModel: SalatKuViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                SalatKuViewModel(DatabaseProvider.getDatabase(context).prayerLogDao())
+                SalatKuViewModel(
+                    DatabaseProvider.getDatabase(context).prayerLogDao(),
+                    SalatKuSettingsRepository(context)
+                )
             }
         }
     )
