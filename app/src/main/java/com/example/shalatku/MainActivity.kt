@@ -28,6 +28,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.shalatku.ui.theme.ShalatkuTheme
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.shalatku.data.DatabaseProvider
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,7 +46,15 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun ShalatkuApp(viewModel: SalatKuViewModel = viewModel()) {
+fun ShalatkuApp() {
+    val context = LocalContext.current.applicationContext
+    val viewModel: SalatKuViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                SalatKuViewModel(DatabaseProvider.getDatabase(context).prayerLogDao())
+            }
+        }
+    )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
