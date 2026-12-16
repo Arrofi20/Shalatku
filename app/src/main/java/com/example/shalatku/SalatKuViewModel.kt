@@ -30,6 +30,10 @@ class SalatKuViewModel(
 
     private val today: String get() = LocalDate.now().toString()
 
+    // Hardcoded city (Yogyakarta) instead of device location, as the tutorial allows.
+    private val latitude = -7.7956
+    private val longitude = 110.3695
+
     init {
         viewModelScope.launch {
             settingsRepository.roundSize.collect { size ->
@@ -51,7 +55,8 @@ class SalatKuViewModel(
             try {
                 coroutineScope {
                     val prayersDeferred = async {
-                        if (shouldFail) repository.getPrayersWithFailure() else repository.getPrayers()
+                        if (shouldFail) repository.getPrayersWithFailure()
+                        else repository.getPrayersFromApi(latitude, longitude)
                     }
                     val reminderDeferred = async { repository.getReminder() }
                     val prayers = prayersDeferred.await()
