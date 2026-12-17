@@ -112,7 +112,9 @@ fun ShalatkuApp() {
                     reminder = uiState.reminder,
                     onLoad = { viewModel.onEvent(SalatKuEvent.PrayersLoadRequested) },
                     onLoadWithError = { viewModel.onEvent(SalatKuEvent.PrayersLoadRequestedWithFailure) },
-                    onCancel = { viewModel.onEvent(SalatKuEvent.PrayersLoadCancelled) }
+                    onCancel = { viewModel.onEvent(SalatKuEvent.PrayersLoadCancelled) },
+                    qiblaDirection = uiState.qiblaDirection,
+                    onLoadQibla = { viewModel.onEvent(SalatKuEvent.QiblaRequested) }
                 )
             }
             composable<Tracker> {

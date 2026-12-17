@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 private val days = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
 
@@ -36,6 +37,8 @@ fun HomeScreen(
     onLoad: () -> Unit,
     onLoadWithError: () -> Unit,
     onCancel: () -> Unit,
+    qiblaDirection: Double?,
+    onLoadQibla: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -62,11 +65,15 @@ fun HomeScreen(
                 reminder?.let { r ->
                     Text(r, style = MaterialTheme.typography.bodySmall)
                 }
+                qiblaDirection?.let { degrees ->
+                    Text("Qibla direction: ${degrees.roundToInt()}° from true North")
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = onLoad) { Text("Load") }
                     Button(onClick = onLoadWithError) { Text("Load (fail)") }
                     Button(onClick = onCancel) { Text("Cancel") }
                 }
+                Button(onClick = onLoadQibla) { Text("Qibla") }
             }
         }
         items(prayers, key = { it.name }) { prayer ->

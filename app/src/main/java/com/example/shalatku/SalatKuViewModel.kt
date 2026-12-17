@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.shalatku.data.PrayerLogDao
 import com.example.shalatku.data.PrayerLogEntry
 import com.example.shalatku.data.PrayerRepository
+import com.example.shalatku.data.SalatKuSettingsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -15,7 +16,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.time.LocalDate
-import com.example.shalatku.data.SalatKuSettingsRepository
 
 class SalatKuViewModel(
     private val dao: PrayerLogDao,
@@ -76,6 +76,17 @@ class SalatKuViewModel(
         _uiState.update { it.copy(isLoading = false) }
     }
 
+    fun loadQibla() {
+        viewModelScope.launch {
+            try {
+                val direction = repository.getQiblaDirection(latitude, longitude)
+                _uiState.update { it.copy(qiblaDirection = direction) }
+            } catch (e: IOException) {
+                _uiState.update { it.copy(errorMessage = e.message) }
+            }
+        }
+    }
+
     fun onEvent(event: SalatKuEvent) {
         when (event) {
             is SalatKuEvent.PrayerToggled -> togglePrayer(event.name)
@@ -87,6 +98,7 @@ class SalatKuViewModel(
             SalatKuEvent.PrayersLoadRequested -> loadPrayers()
             SalatKuEvent.PrayersLoadRequestedWithFailure -> loadPrayers(shouldFail = true)
             SalatKuEvent.PrayersLoadCancelled -> cancelLoading()
+            SalatKuEvent.QiblaRequested -> loadQibla()
         }
     }
 
