@@ -67,6 +67,7 @@ fun HomeScreen(
                 }
                 qiblaDirection?.let { degrees ->
                     Text("Qibla direction: ${degrees.roundToInt()}° from true North")
+                    QiblaCompass(degrees)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = onLoad) { Text("Load") }
